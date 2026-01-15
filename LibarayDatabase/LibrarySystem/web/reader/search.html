@@ -1,0 +1,1093 @@
+<!-- reader/search.html -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图书搜索 - 图书馆管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .back-btn {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 5px;
+            display: inline-block;
+            margin-bottom: 15px;
+            transition: background 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .search-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .search-title {
+            color: #2d3748;
+            font-size: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-title::before {
+            content: "🔍";
+            margin-right: 10px;
+            font-size: 24px;
+        }
+
+        .search-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-label {
+            color: #4a5568;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-input {
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #4299e1;
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.1);
+        }
+
+        .search-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .search-btn {
+            background: #4299e1;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .search-btn:hover {
+            background: #3182ce;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(66, 153, 225, 0.3);
+        }
+
+        .reset-btn {
+            background: #a0aec0;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .reset-btn:hover {
+            background: #718096;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 0 10px;
+        }
+
+        .results-count {
+            color: #2d3748;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .sort-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sort-label {
+            color: #4a5568;
+            font-size: 14px;
+        }
+
+        .sort-select {
+            padding: 8px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 5px;
+            background: white;
+            font-size: 14px;
+            color: #4a5568;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #718096;
+            font-size: 16px;
+        }
+
+        .error-message {
+            color: #e53e3e;
+            text-align: center;
+            padding: 20px;
+            background: #fed7d7;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .book-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            border-color: #4299e1;
+        }
+
+        .book-cover {
+            height: 180px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 48px;
+        }
+
+        .book-info {
+            padding: 20px;
+        }
+
+        .book-title {
+            color: #2d3748;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            line-height: 1.4;
+            height: 50px;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .book-author {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+
+        .book-author::before {
+            content: "👤";
+            margin-right: 5px;
+        }
+
+        .book-publisher {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+
+        .book-publisher::before {
+            content: "🏢";
+            margin-right: 5px;
+        }
+
+        .book-category {
+            color: #4299e1;
+            font-size: 13px;
+            font-weight: bold;
+            background: #ebf8ff;
+            padding: 4px 10px;
+            border-radius: 15px;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        .book-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .stat-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .stat-value {
+            color: #2d3748;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-size: 12px;
+        }
+
+        .book-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .status-available {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status-unavailable {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .reserve-btn {
+            background: #4299e1;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .reserve-btn:hover {
+            background: #3182ce;
+        }
+
+        .reserve-btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .pagination-btn {
+            background: #4299e1;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            background: #3182ce;
+        }
+
+        .pagination-btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+        }
+
+        .page-info {
+            color: #4a5568;
+            font-size: 14px;
+            padding: 0 15px;
+        }
+
+        .page-input {
+            width: 60px;
+            padding: 8px;
+            border: 2px solid #e2e8f0;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .page-jump-btn {
+            background: #48bb78;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .page-jump-btn:hover {
+            background: #38a169;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 60px 20px;
+            color: #718096;
+            font-size: 16px;
+            background: white;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 80%;
+            max-width: 600px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .modal-btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .modal-confirm {
+            background: #4299e1;
+            color: white;
+        }
+
+        .modal-cancel {
+            background: #a0aec0;
+            color: white;
+        }
+
+        .book-details {
+            margin-bottom: 20px;
+        }
+
+        .detail-item {
+            margin-bottom: 10px;
+            display: flex;
+        }
+
+        .detail-label {
+            color: #4a5568;
+            font-weight: bold;
+            min-width: 80px;
+        }
+
+        .detail-value {
+            color: #2d3748;
+            flex: 1;
+        }
+
+        @media (max-width: 768px) {
+            .search-form {
+                grid-template-columns: 1fr;
+            }
+
+            .results-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .books-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .pagination {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <a href="home.html" class="back-btn">← 返回主页</a>
+        <h1>图书搜索</h1>
+        <p>查找您感兴趣的图书并进行预约</p>
+    </div>
+
+    <div class="search-section">
+        <h2 class="search-title">搜索条件</h2>
+        <form id="searchForm" onsubmit="return false;">
+            <div class="search-form">
+                <div class="form-group">
+                    <label class="form-label">书名关键词</label>
+                    <input type="text" id="keyword" class="form-input"
+                           placeholder="输入书名关键词" value="">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">作者</label>
+                    <input type="text" id="author" class="form-input"
+                           placeholder="输入作者姓名" value="">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">出版社</label>
+                    <input type="text" id="publisher" class="form-input"
+                           placeholder="输入出版社名称" value="">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">类别</label>
+                    <select id="category" class="form-input">
+                        <option value="">所有类别</option>
+                        <option value="宗教与哲学">宗教与哲学</option>
+                        <option value="社会科学">社会科学</option>
+                        <option value="自然科学">自然科学</option>
+                        <option value="综合性图书">综合性图书</option>
+                    </select>
+                </div>
+            </div>
+            <div class="search-buttons">
+                <button type="button" class="search-btn" onclick="searchBooks(1)">
+                    🔍 搜索图书
+                </button>
+                <button type="button" class="reset-btn" onclick="resetSearch()">
+                    ↺ 重置条件
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div id="loading" class="loading">正在搜索图书...</div>
+    <div id="error" class="error-message"></div>
+
+    <div id="resultsSection" style="display: none;">
+        <div class="results-header">
+            <div class="results-count">
+                找到 <span id="resultCount">0</span> 本图书
+            </div>
+            <div class="sort-controls">
+                <span class="sort-label">排序：</span>
+                <select id="sortFilter" class="sort-select" onchange="applySort()">
+                    <option value="relevance">相关度</option>
+                    <option value="name_asc">书名 A-Z</option>
+                    <option value="name_desc">书名 Z-A</option>
+                    <option value="available_desc">可借数量多到少</option>
+                    <option value="available_asc">可借数量少到多</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="emptyMessage" class="empty-message" style="display: none;">
+            <span class="empty-icon">📚</span>
+            <p>未找到相关图书，请尝试其他搜索条件</p>
+        </div>
+
+        <div class="books-grid" id="booksGrid"></div>
+
+        <div class="pagination" id="pagination" style="display: none;">
+            <button class="pagination-btn" onclick="prevPage()" id="prevBtn">上一页</button>
+
+            <div class="page-info">
+                第 <span id="currentPage">1</span> 页 / 共 <span id="totalPages">1</span> 页
+            </div>
+
+            <button class="pagination-btn" onclick="nextPage()" id="nextBtn">下一页</button>
+
+            <span style="margin: 0 10px;">跳转到</span>
+            <input type="number" id="jumpPage" class="page-input" min="1" value="1">
+            <button class="page-jump-btn" onclick="jumpToPage()">跳转</button>
+        </div>
+    </div>
+</div>
+
+<!-- 预约确认模态框 -->
+<div id="reserveModal" class="modal">
+    <div class="modal-content">
+        <h2 style="color: #4299e1; margin-bottom: 20px;">📚 确认预约</h2>
+
+        <div class="book-details">
+            <div class="detail-item">
+                <span class="detail-label">书名：</span>
+                <span class="detail-value" id="modalBookName"></span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">作者：</span>
+                <span class="detail-value" id="modalBookAuthor"></span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">出版社：</span>
+                <span class="detail-value" id="modalBookPublisher"></span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">类别：</span>
+                <span class="detail-value" id="modalBookCategory"></span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">可借数量：</span>
+                <span class="detail-value" id="modalBookAvailable"></span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">总数量：</span>
+                <span class="detail-value" id="modalBookTotal"></span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">位置指引：</span>
+                <span class="detail-value" id="modalBookLocation"></span>
+            </div>
+        </div>
+
+        <p style="color: #718096; margin: 15px 0; font-size: 14px;">
+            ⏰ 预约有效期：预约成功后需在 <strong>5天</strong> 内到前台取书，否则预约自动取消。
+        </p>
+
+        <div class="modal-buttons">
+            <button class="modal-btn modal-confirm" onclick="confirmReservation()">
+                确认预约
+            </button>
+            <button class="modal-btn modal-cancel" onclick="closeReserveModal()">
+                取消
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 全局变量
+    let currentPage = 1;
+    let pageSize = 12;
+    let totalResults = 0;
+    let totalPages = 1;
+    let currentBooks = [];
+    let searchParams = {};
+    let currentReservingBook = null;  // 改为使用对象存储更多信息
+
+    // 页面加载时初始化
+    document.addEventListener('DOMContentLoaded', function() {
+        // 绑定回车键搜索
+        document.getElementById('keyword').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') searchBooks(1);
+        });
+
+        document.getElementById('author').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') searchBooks(1);
+        });
+
+        document.getElementById('publisher').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') searchBooks(1);
+        });
+
+        // 初始搜索（显示部分图书）
+        searchBooks(1);
+    });
+
+    // 搜索图书
+    async function searchBooks(page) {
+        try {
+            // 收集搜索参数
+            searchParams = {
+                keyword: document.getElementById('keyword').value.trim(),
+                author: document.getElementById('author').value.trim(),
+                publisher: document.getElementById('publisher').value.trim(),
+                category: document.getElementById('category').value
+            };
+
+            // 显示加载状态
+            showLoading(true);
+
+            // 构建查询URL - 确保正确编码中文
+            const queryParams = new URLSearchParams();
+            if (searchParams.keyword) queryParams.append('keyword', searchParams.keyword);
+            if (searchParams.author) queryParams.append('author', searchParams.author);
+            if (searchParams.publisher) queryParams.append('publisher', searchParams.publisher);
+            if (searchParams.category) queryParams.append('category', searchParams.category);
+
+            const url = `/api/reader/search-books?${queryParams.toString()}`;
+
+            console.log('搜索URL:', url);
+
+            const response = await fetch(url);
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const result = await response.json();
+            console.log('搜索结果:', result);
+
+            if (result.success) {
+                currentBooks = result.books || [];
+                totalResults = currentBooks.length;
+                totalPages = Math.ceil(totalResults / pageSize);
+                currentPage = page;
+
+                // 应用分页
+                const startIndex = (page - 1) * pageSize;
+                const endIndex = Math.min(startIndex + pageSize, totalResults);
+                const pagedBooks = currentBooks.slice(startIndex, endIndex);
+
+                displayResults(pagedBooks);
+            } else {
+                showError(result.message || '搜索失败');
+            }
+        } catch (error) {
+            console.error('搜索错误:', error);
+            showError('搜索失败: ' + error.message);
+        }
+    }
+
+    // 显示结果
+    function displayResults(books) {
+        showLoading(false);
+
+        if (books.length === 0) {
+            document.getElementById('resultsSection').style.display = 'none';
+            document.getElementById('emptyMessage').style.display = 'block';
+            return;
+        }
+
+        // 显示结果区域
+        document.getElementById('resultsSection').style.display = 'block';
+        document.getElementById('emptyMessage').style.display = 'none';
+
+        // 更新结果计数
+        document.getElementById('resultCount').textContent = totalResults;
+        document.getElementById('currentPage').textContent = currentPage;
+        document.getElementById('totalPages').textContent = totalPages;
+
+        // 显示/隐藏分页
+        const pagination = document.getElementById('pagination');
+        if (totalPages > 1) {
+            pagination.style.display = 'flex';
+            document.getElementById('prevBtn').disabled = currentPage <= 1;
+            document.getElementById('nextBtn').disabled = currentPage >= totalPages;
+            document.getElementById('jumpPage').value = currentPage;
+            document.getElementById('jumpPage').max = totalPages;
+        } else {
+            pagination.style.display = 'none';
+        }
+
+        // 显示图书
+        displayBooksGrid(books);
+    }
+
+    // 显示图书网格
+    function displayBooksGrid(books) {
+        const grid = document.getElementById('booksGrid');
+        grid.innerHTML = '';
+
+        books.forEach(book => {
+            const isAvailable = book.accessible_number > 0 && book.borrow_status === '可借';
+            const card = document.createElement('div');
+            card.className = 'book-card';
+
+            // 生成图书封面颜色
+            const colorIndex = (book.b_id || Math.random() * 10) % 10;
+            const colors = [
+                '#667eea, #764ba2',
+                '#f093fb, #f5576c',
+                '#4fd1c7, #38b2ac',
+                '#f6ad55, #ed8936',
+                '#68d391, #38a169',
+                '#63b3ed, #4299e1',
+                '#b794f4, #9f7aea',
+                '#fc8181, #f56565',
+                '#fbb6ce, #ed64a6',
+                '#cbd5e0, #a0aec0'
+            ];
+
+            card.innerHTML = `
+                <div class="book-cover" style="background: linear-gradient(135deg, ${colors[colorIndex]});">
+                    ${(book.b_name || '书').charAt(0)}
+                </div>
+                <div class="book-info">
+                    <div class="book-title" title="${escapeHtml(book.b_name)}">
+                        ${escapeHtml(book.b_name)}
+                    </div>
+
+                    <div class="book-author" title="${escapeHtml(book.b_writer)}">
+                        ${escapeHtml(book.b_writer)}
+                    </div>
+
+                    <div class="book-publisher" title="${escapeHtml(book.b_publishing_house)}">
+                        ${escapeHtml(book.b_publishing_house || '未知出版社')}
+                    </div>
+
+                    <div class="book-category">
+                        ${escapeHtml(book.cg_name || '未分类')}
+                    </div>
+
+                    <div class="book-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">${book.total_number || 0}</div>
+                            <div class="stat-label">总数量</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" style="color: ${isAvailable ? '#38a169' : '#e53e3e'}">
+                                ${book.accessible_number || 0}
+                            </div>
+                            <div class="stat-label">可借数量</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">¥${book.value || '0.00'}</div>
+                            <div class="stat-label">价格</div>
+                        </div>
+                    </div>
+
+                    <div class="book-status">
+                        <span class="status-badge ${isAvailable ? 'status-available' : 'status-unavailable'}">
+                            ${isAvailable ? '可借' : '不可借'}
+                        </span>
+                        <button class="reserve-btn"
+                                onclick="openReserveModal(${book.b_id})"
+                                ${!isAvailable ? 'disabled' : ''}>
+                            ${isAvailable ? '立即预约' : '暂无可借'}
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            grid.appendChild(card);
+        });
+    }
+
+    // 应用排序
+    function applySort() {
+        const sortType = document.getElementById('sortFilter').value;
+        let sortedBooks = [...currentBooks];
+
+        switch (sortType) {
+            case 'name_asc':
+                sortedBooks.sort((a, b) => (a.b_name || '').localeCompare(b.b_name || '', 'zh-CN'));
+                break;
+            case 'name_desc':
+                sortedBooks.sort((a, b) => (b.b_name || '').localeCompare(a.b_name || '', 'zh-CN'));
+                break;
+            case 'available_desc':
+                sortedBooks.sort((a, b) => (b.accessible_number || 0) - (a.accessible_number || 0));
+                break;
+            case 'available_asc':
+                sortedBooks.sort((a, b) => (a.accessible_number || 0) - (b.accessible_number || 0));
+                break;
+            case 'relevance':
+            default:
+                // 保持原始顺序
+                break;
+        }
+
+        // 应用分页
+        const startIndex = (currentPage - 1) * pageSize;
+        const endIndex = Math.min(startIndex + pageSize, totalResults);
+        const pagedBooks = sortedBooks.slice(startIndex, endIndex);
+
+        displayBooksGrid(pagedBooks);
+    }
+
+    // 打开预约模态框
+    function openReserveModal(bookId) {
+        // 先检查是否已登录 - 添加这几行
+        const readerId = localStorage.getItem('readerId');
+        const readerName = localStorage.getItem('readerName');
+
+        if (!readerId || !readerName) {
+            alert('请先登录');
+            window.location.href = 'login.html';
+            return;
+        }
+
+        // 查找图书详情
+        const book = currentBooks.find(b => b.b_id === bookId);
+        if (!book) {
+            alert('图书信息加载失败，请刷新页面重试');
+            return;
+        }
+
+        console.log('尝试预约: readerId=', readerId, 'readerName=', readerName, 'book=', book);
+
+        // 检查图书是否可借
+        if (book.accessible_number <= 0 || book.borrow_status !== '可借') {
+            alert('抱歉，该图书当前无可借副本');
+            return;
+        }
+
+        // 存储当前预约的图书信息
+        currentReservingBook = {
+            bookId: book.b_id,
+            bookName: book.b_name,
+            author: book.b_writer,
+            publisher: book.b_publishing_house,
+            category: book.cg_name,
+            accessibleNumber: book.accessible_number,
+            totalNumber: book.total_number
+        };
+
+        // 填充模态框内容
+        document.getElementById('modalBookName').textContent = book.b_name;
+        document.getElementById('modalBookAuthor').textContent = book.b_writer;
+        document.getElementById('modalBookPublisher').textContent = book.b_publishing_house || '未知出版社';
+        document.getElementById('modalBookCategory').textContent = book.cg_name || '未分类';
+        document.getElementById('modalBookAvailable').textContent = book.accessible_number || 0;
+        document.getElementById('modalBookTotal').textContent = book.total_number || 0;
+        document.getElementById('modalBookLocation').textContent = book.location_guide || '请咨询前台';
+
+        // 显示模态框
+        document.getElementById('reserveModal').style.display = 'block';
+    }
+
+    // 关闭预约模态框
+    function closeReserveModal() {
+        document.getElementById('reserveModal').style.display = 'none';
+        currentReservingBook = null;  // 清空预约信息
+    }
+
+    // 确认预约
+    async function confirmReservation() {
+        try {
+            const readerId = localStorage.getItem('readerId');
+            const readerName = localStorage.getItem('readerName');
+
+            if (!readerId || !readerName) {
+                alert('请先登录');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            if (!currentReservingBook) {
+                alert('预约信息丢失，请重新选择图书');
+                return;
+            }
+
+            console.log('提交预约: readerId=' + readerId + ', bookId=' + currentReservingBook.bookId);
+
+            // 显示加载状态
+            const confirmBtn = document.querySelector('.modal-confirm');
+            const originalText = confirmBtn.textContent;
+            confirmBtn.textContent = '预约中...';
+            confirmBtn.disabled = true;
+
+            // 调用预约API - 确保传递 readerId
+            const response = await fetch('/api/reader/reserve-book', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    bookId: currentReservingBook.bookId,
+                    readerId: parseInt(readerId)  // 确保是整数
+                })
+            });
+
+            console.log('预约API响应状态:', response.status);
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                console.error('预约失败响应:', errorText);
+                throw new Error(`HTTP ${response.status}: ${errorText}`);
+            }
+
+            const result = await response.json();
+            console.log('预约API结果:', result);
+
+            if (result.success) {
+                closeReserveModal();
+                alert(`预约成功！预约ID: ${result.reservationId || result.r_id || '成功'}，请于5天内到前台取书。`);
+
+                // 重新搜索以更新可借数量
+                searchBooks(currentPage);
+            } else {
+                alert('预约失败: ' + (result.message || '未知错误'));
+            }
+
+        } catch (error) {
+            console.error('预约错误:', error);
+            alert('预约失败: ' + error.message);
+        } finally {
+            // 恢复按钮状态
+            const confirmBtn = document.querySelector('.modal-confirm');
+            if (confirmBtn) {
+                confirmBtn.textContent = '确认预约';
+                confirmBtn.disabled = false;
+            }
+        }
+    }
+
+    // 分页函数
+    function prevPage() {
+        if (currentPage > 1) {
+            currentPage--;
+            searchBooks(currentPage);
+        }
+    }
+
+    function nextPage() {
+        if (currentPage < totalPages) {
+            currentPage++;
+            searchBooks(currentPage);
+        }
+    }
+
+    function jumpToPage() {
+        const page = parseInt(document.getElementById('jumpPage').value);
+        if (page >= 1 && page <= totalPages && page !== currentPage) {
+            currentPage = page;
+            searchBooks(page);
+        } else {
+            document.getElementById('jumpPage').value = currentPage;
+        }
+    }
+
+    // 重置搜索条件
+    function resetSearch() {
+        document.getElementById('keyword').value = '';
+        document.getElementById('author').value = '';
+        document.getElementById('publisher').value = '';
+        document.getElementById('category').value = '';
+        currentPage = 1;
+        searchBooks(1);
+    }
+
+    // 显示/隐藏加载状态
+    function showLoading(show) {
+        document.getElementById('loading').style.display = show ? 'block' : 'none';
+        document.getElementById('error').style.display = 'none';
+        if (show) {
+            document.getElementById('resultsSection').style.display = 'none';
+            document.getElementById('emptyMessage').style.display = 'none';
+        }
+    }
+
+    // 显示错误
+    function showError(message) {
+        showLoading(false);
+        document.getElementById('error').textContent = message;
+        document.getElementById('error').style.display = 'block';
+    }
+
+    // HTML转义
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text || '';
+        return div.innerHTML;
+    }
+
+    // 点击模态框外部关闭
+    window.onclick = function(event) {
+        const modal = document.getElementById('reserveModal');
+        if (event.target === modal) {
+            closeReserveModal();
+        }
+    }
+</script>
+</body>
+</html>

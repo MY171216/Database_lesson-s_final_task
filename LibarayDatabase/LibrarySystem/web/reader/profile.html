@@ -1,0 +1,483 @@
+<!-- reader/profile.html -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人信息 - 图书馆管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+        }
+
+        .back-btn {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .card-title {
+            color: #2d3748;
+            font-size: 20px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .info-item {
+            margin-bottom: 15px;
+        }
+
+        .info-label {
+            display: block;
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            color: #2d3748;
+            font-size: 16px;
+            font-weight: 500;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .status-normal {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status-abnormal {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .type-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            background: #bee3f8;
+            color: #2a4365;
+        }
+
+        .edit-btn {
+            background: #4299e1;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+
+        .edit-btn:hover {
+            background: #3182ce;
+        }
+
+        .edit-form {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        .form-buttons {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .save-btn {
+            background: #38a169;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .cancel-btn {
+            background: #a0aec0;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #718096;
+        }
+
+        .error-message {
+            color: #e53e3e;
+            text-align: center;
+            padding: 20px;
+            background: #fed7d7;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <h1>个人信息</h1>
+            <p>查看和编辑您的个人资料</p>
+        </div>
+        <a href="home.html" class="back-btn">返回主页</a>
+    </div>
+
+    <div id="loading" class="loading">
+        <p>正在加载个人信息...</p>
+    </div>
+
+    <div id="error" class="error-message" style="display: none;"></div>
+
+    <div id="profileContent" style="display: none;">
+        <div class="card">
+            <h2 class="card-title">基本信息</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">读者ID</span>
+                    <div class="info-value" id="rdId">-</div>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">姓名</span>
+                    <div class="info-value" id="rdName">-</div>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">读者类型</span>
+                    <div class="info-value">
+                        <span class="type-badge" id="rdType">-</span>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">账户状态</span>
+                    <div class="info-value">
+                        <span class="status-badge" id="state">-</span>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">手机号</span>
+                    <div class="info-value" id="phone">-</div>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">邮箱</span>
+                    <div class="info-value" id="email">-</div>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">注册日期</span>
+                    <div class="info-value" id="registerDate">-</div>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">有效期至</span>
+                    <div class="info-value" id="expiryDate">-</div>
+                </div>
+            </div>
+
+            <button class="edit-btn" onclick="toggleEditForm()">编辑信息</button>
+
+            <div id="editForm" class="edit-form">
+                <div class="form-group">
+                    <label>姓名</label>
+                    <input type="text" id="editName" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label>邮箱</label>
+                    <input type="email" id="editEmail" class="form-input">
+                </div>
+                <div class="form-buttons">
+                    <button class="save-btn" onclick="saveChanges()">保存更改</button>
+                    <button class="cancel-btn" onclick="toggleEditForm()">取消</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">借阅统计</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="borrowCount">0</div>
+                    <div class="stat-label">当前借书数量</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="maxBorrowLimit">0</div>
+                    <div class="stat-label">最大借书数量</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="remainingLimit">0</div>
+                    <div class="stat-label">还可借数量</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="penaltyAmount">0.00</div>
+                    <div class="stat-label">未缴罚款(元)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 页面加载时获取读者信息
+    document.addEventListener('DOMContentLoaded', async function() {
+        await loadReaderInfo();
+    });
+
+    // 加载读者信息
+    async function loadReaderInfo() {
+        try {
+            // 从localStorage获取读者ID
+            const readerId = localStorage.getItem('readerId');
+            const readerName = localStorage.getItem('readerName');
+
+            if (!readerId || !readerName) {
+                showError('未登录，请先登录');
+                setTimeout(() => window.location.href = 'login.html', 2000);
+                return;
+            }
+
+            // 调用真实API获取读者信息，传递readerId参数
+            const response = await fetch(`/api/reader/profile?readerId=${readerId}`);
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const result = await response.json();
+            console.log('读者信息结果:', result);
+
+            if (result.success) {
+                displayReaderInfo(result);
+            } else {
+                showError('获取信息失败: ' + result.message);
+            }
+
+        } catch (error) {
+            console.error('加载数据错误:', error);
+        }
+    }
+
+    // 显示读者信息 - 这个函数需要保留！
+    function displayReaderInfo(data) {
+        // 隐藏加载界面
+        document.getElementById('loading').style.display = 'none';
+
+        // 显示内容
+        document.getElementById('profileContent').style.display = 'block';
+
+        // 填充数据
+        document.getElementById('rdId').textContent = data.rdId;
+        document.getElementById('rdName').textContent = data.rdName;
+        document.getElementById('phone').textContent = data.phone;
+        document.getElementById('email').textContent = data.email;
+        document.getElementById('registerDate').textContent = data.registerDate;
+        document.getElementById('expiryDate').textContent = data.expiryDate;
+        document.getElementById('borrowCount').textContent = data.borrowCount;
+        document.getElementById('maxBorrowLimit').textContent = data.maxBorrowLimit;
+        document.getElementById('remainingLimit').textContent = data.maxBorrowLimit - data.borrowCount;
+        document.getElementById('penaltyAmount').textContent = data.penaltyAmount.toFixed(2);
+
+        // 读者类型
+        const typeText = {
+            'student': '学生',
+            'teacher': '教师',
+            'staff': '员工',
+            'other': '其他'
+        };
+        document.getElementById('rdType').textContent = typeText[data.rdType] || data.rdType;
+
+        // 状态
+        const stateElement = document.getElementById('state');
+        stateElement.textContent = data.state;
+        if (data.state === '正常') {
+            stateElement.className = 'status-badge status-normal';
+        } else {
+            stateElement.className = 'status-badge status-abnormal';
+        }
+
+        // 填充编辑表单
+        document.getElementById('editName').value = data.rdName;
+        document.getElementById('editEmail').value = data.email;
+
+        // 保存当前数据
+        window.currentReaderData = data;
+    }
+
+    // 显示错误 - 这个函数也需要保留！
+    function showError(message) {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('error').textContent = message;
+        document.getElementById('error').style.display = 'block';
+    }
+
+    // 切换编辑表单显示
+    function toggleEditForm() {
+        const form = document.getElementById('editForm');
+        form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    }
+
+    // 保存更改
+    async function saveChanges() {
+        const newName = document.getElementById('editName').value.trim();
+        const newEmail = document.getElementById('editEmail').value.trim();
+
+        if (!newName) {
+            alert('姓名不能为空');
+            return;
+        }
+
+        try {
+            // 获取readerId
+            const readerId = localStorage.getItem('readerId');
+
+            // 调用更新API，传递readerId
+            const response = await fetch('/api/reader/update', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    readerId: readerId,
+                    name: newName,
+                    email: newEmail
+                })
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                // 更新显示
+                document.getElementById('rdName').textContent = newName;
+                document.getElementById('email').textContent = newEmail;
+
+                // 更新localStorage中的姓名
+                localStorage.setItem('readerName', newName);
+
+                // 隐藏编辑表单
+                toggleEditForm();
+
+                alert('信息更新成功！');
+
+                // 注意：这里移除了重新加载数据的调用，避免状态重置
+            } else {
+                alert('保存失败: ' + result.message);
+            }
+
+        } catch (error) {
+            //
+        }
+    }
+</script>
+</body>
+</html>

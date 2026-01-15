@@ -1,0 +1,796 @@
+<!-- reader/fines.html -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>罚款记录 - 图书馆管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #f6ad55 0%, #ed8936 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .back-btn {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 5px;
+            display: inline-block;
+            margin-bottom: 15px;
+            transition: background 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .summary {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .summary h2 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .summary-item {
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .summary-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .summary-label {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .total-pending {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .total-paid {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .total-remitted {
+            background: #bee3f8;
+            color: #2a4365;
+        }
+
+        .total-all {
+            background: #faf089;
+            color: #744210;
+        }
+
+        .filter {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .filter label {
+            font-weight: bold;
+            color: #2d3748;
+        }
+
+        .filter select {
+            padding: 8px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 5px;
+            background: white;
+            font-size: 14px;
+            color: #4a5568;
+        }
+
+        .sort-group {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #718096;
+            font-size: 16px;
+        }
+
+        .error-message {
+            color: #e53e3e;
+            text-align: center;
+            padding: 20px;
+            background: #fed7d7;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        th, td {
+            border: 1px solid #e2e8f0;
+            padding: 15px;
+            text-align: left;
+        }
+
+        th {
+            background: #f8f9fa;
+            color: #2d3748;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-pending {
+            color: #c53030;
+            font-weight: bold;
+            background: #fed7d7;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: inline-block;
+        }
+
+        .status-paid {
+            color: #276749;
+            font-weight: bold;
+            background: #9ae6b4;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: inline-block;
+        }
+
+        .status-remitted {
+            color: #4a5568;
+            font-weight: bold;
+            background: #e2e8f0;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: inline-block;
+        }
+
+        .reason-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+
+        .reason-overdue {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .reason-lost {
+            background: #fbd38d;
+            color: #744210;
+        }
+
+        .payment-info {
+            font-size: 12px;
+            color: #718096;
+            margin-top: 3px;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+            font-size: 16px;
+            background: white;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .amount-cell {
+            font-weight: bold;
+            text-align: right;
+        }
+
+        .unpaid-amount {
+            color: #e53e3e;
+        }
+
+        .paid-amount {
+            color: #38a169;
+        }
+
+        .days-left {
+            font-size: 12px;
+            color: #718096;
+            margin-top: 3px;
+        }
+
+        .days-warning {
+            color: #d69e2e;
+            font-weight: bold;
+        }
+
+        .days-danger {
+            color: #e53e3e;
+            font-weight: bold;
+        }
+
+        .action-cell {
+            min-width: 100px;
+        }
+
+        .pay-btn {
+            background: #38a169;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+            width: 100%;
+        }
+
+        .pay-btn:hover {
+            background: #2f855a;
+        }
+
+        .pay-btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+        }
+
+        .notice-box {
+            background: #fed7d7;
+            border-left: 4px solid #e53e3e;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .notice-box h3 {
+            color: #742a2a;
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+
+        .notice-box p {
+            color: #744210;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .modal-confirm {
+            background: #38a169;
+            color: white;
+        }
+
+        .modal-cancel {
+            background: #a0aec0;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <a href="home.html" class="back-btn">← 返回主页</a>
+        <h1>罚款记录</h1>
+        <p>查看和管理您的罚款记录</p>
+    </div>
+
+    <div class="notice-box">
+        <h3>⚠️ 重要提示</h3>
+        <p>罚款需到图书馆前台缴纳，请携带读者证。逾期缴纳可能会影响您的借阅权限。</p>
+    </div>
+
+    <div class="summary">
+        <h2>罚款统计</h2>
+        <div class="summary-grid">
+            <div class="summary-item total-pending">
+                <div class="summary-value" id="pendingAmount">¥0.00</div>
+                <div class="summary-label">待支付总额</div>
+            </div>
+            <div class="summary-item total-paid">
+                <div class="summary-value" id="paidAmount">¥0.00</div>
+                <div class="summary-label">已支付总额</div>
+            </div>
+            <div class="summary-item total-remitted">
+                <div class="summary-value" id="remittedAmount">¥0.00</div>
+                <div class="summary-label">已免除总额</div>
+            </div>
+            <div class="summary-item total-all">
+                <div class="summary-value" id="totalAmount">¥0.00</div>
+                <div class="summary-label">总罚款金额</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="filter">
+        <label>状态筛选：</label>
+        <select id="statusFilter">
+            <option value="all">全部记录</option>
+            <option value="pending">待支付</option>
+            <option value="paid">已支付</option>
+            <option value="remitted">已免除</option>
+        </select>
+
+        <label>原因筛选：</label>
+        <select id="reasonFilter">
+            <option value="all">全部原因</option>
+            <option value="逾期">逾期</option>
+            <option value="丢失">丢失</option>
+        </select>
+
+        <div class="sort-group">
+            <label>排序：</label>
+            <select id="sortFilter">
+                <option value="create_date_desc">创建时间（最近优先）</option>
+                <option value="create_date_asc">创建时间（最早优先）</option>
+                <option value="amount_desc">金额（从高到低）</option>
+                <option value="amount_asc">金额（从低到高）</option>
+                <option value="due_date_asc">截止日期（即将到期）</option>
+            </select>
+        </div>
+    </div>
+
+    <div id="loading" class="loading">正在加载罚款记录...</div>
+    <div id="error" class="error-message"></div>
+    <div id="emptyMessage" class="empty-message" style="display: none;">暂无罚款记录</div>
+
+    <table id="finesTable" style="display: none;">
+        <thead>
+        <tr>
+            <th>罚款ID</th>
+            <th>原因</th>
+            <th>描述</th>
+            <th>金额</th>
+            <th>已支付</th>
+            <th>余额</th>
+            <th>创建日期</th>
+            <th>截止日期</th>
+            <th>状态</th>
+            <th>操作</th>
+        </tr>
+        </thead>
+        <tbody id="finesBody"></tbody>
+    </table>
+</div>
+
+<!-- 支付提示模态框 -->
+<div id="paymentModal" class="modal">
+    <div class="modal-content">
+        <h2>💰 缴纳罚款</h2>
+        <p style="margin-bottom: 15px;">罚款ID: <strong id="modalFineId"></strong></p>
+        <p style="margin-bottom: 15px;">罚款金额: <strong id="modalFineAmount" style="color: #e53e3e; font-size: 18px;"></strong></p>
+        <p style="color: #718096; font-size: 14px; margin-bottom: 20px;">
+            ⚠️ 请注意：罚款需到图书馆前台缴纳，支持现金、扫码支付、银行卡等多种支付方式。
+        </p>
+        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+            <p style="margin: 0 0 10px 0; font-weight: bold;">缴纳步骤：</p>
+            <ol style="margin: 0; padding-left: 20px; color: #4a5568;">
+                <li>前往图书馆前台</li>
+                <li>出示读者证和罚款ID</li>
+                <li>选择支付方式完成支付</li>
+                <li>请工作人员更新系统状态</li>
+            </ol>
+        </div>
+        <p style="color: #e53e3e; font-size: 14px;">
+            ⚠️ 逾期缴纳可能影响您的借阅权限，请及时缴纳！
+        </p>
+        <div class="modal-buttons">
+            <button class="modal-btn modal-confirm" onclick="closePaymentModal()">我知道了</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let finesData = [];
+    let summary = {
+        pending: 0,
+        paid: 0,
+        remitted: 0,
+        total: 0
+    };
+
+    // 页面加载时获取罚款记录
+    document.addEventListener('DOMContentLoaded', function() {
+        loadFines();
+    });
+
+    // 监听筛选器变化
+    document.getElementById('statusFilter').addEventListener('change', function() {
+        displayFilteredFines();
+    });
+
+    document.getElementById('reasonFilter').addEventListener('change', function() {
+        displayFilteredFines();
+    });
+
+    document.getElementById('sortFilter').addEventListener('change', function() {
+        displayFilteredFines();
+    });
+
+    // 加载罚款记录
+    async function loadFines() {
+        try {
+            // 获取readerId - 添加这几行
+            const readerId = localStorage.getItem('readerId');
+            if (!readerId) {
+                showError('未登录，请先登录');
+                setTimeout(() => window.location.href = 'login.html', 2000);
+                return;
+            }
+
+            // 显示加载状态
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('error').style.display = 'none';
+            document.getElementById('emptyMessage').style.display = 'none';
+            document.getElementById('finesTable').style.display = 'none';
+
+            // 传递readerId参数 - 修改这行
+            const response = await fetch(`/api/reader/fines?readerId=${readerId}`);
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const result = await response.json();
+            console.log('罚款记录结果:', result);
+
+            if (result.success) {
+                finesData = result.fines;
+                calculateSummary();
+                displayFilteredFines();
+                updateSummaryDisplay();
+            } else {
+                showError(result.message);
+            }
+        } catch (error) {
+            console.error('加载错误:', error);
+            showError('加载失败: ' + error.message);
+        }
+    }
+
+    // 计算统计信息
+    function calculateSummary() {
+        summary.pending = 0;
+        summary.paid = 0;
+        summary.remitted = 0;
+        summary.total = 0;
+
+        finesData.forEach(fine => {
+            const amount = parseFloat(fine.amount);
+            const paid = parseFloat(fine.paid_amount);
+            const balance = amount - paid;
+
+            summary.total += amount;
+
+            switch (fine.f_state) {
+                case '待支付':
+                    summary.pending += balance;
+                    break;
+                case '已支付':
+                    summary.paid += amount;
+                    break;
+                case '已免除':
+                    summary.remitted += balance;
+                    break;
+            }
+        });
+    }
+
+    // 更新统计显示
+    function updateSummaryDisplay() {
+        document.getElementById('pendingAmount').textContent = `¥${summary.pending.toFixed(2)}`;
+        document.getElementById('paidAmount').textContent = `¥${summary.paid.toFixed(2)}`;
+        document.getElementById('remittedAmount').textContent = `¥${summary.remitted.toFixed(2)}`;
+        document.getElementById('totalAmount').textContent = `¥${summary.total.toFixed(2)}`;
+    }
+
+    // 显示筛选后的罚款记录
+    function displayFilteredFines() {
+        // 隐藏加载状态
+        document.getElementById('loading').style.display = 'none';
+
+        // 获取筛选和排序条件
+        const statusFilter = document.getElementById('statusFilter').value;
+        const reasonFilter = document.getElementById('reasonFilter').value;
+        const sortFilter = document.getElementById('sortFilter').value;
+
+        // 筛选记录
+        let filteredFines = finesData;
+
+        if (statusFilter !== 'all') {
+            filteredFines = filteredFines.filter(fine =>
+                getStatusKey(fine.f_state) === statusFilter
+            );
+        }
+
+        if (reasonFilter !== 'all') {
+            filteredFines = filteredFines.filter(fine =>
+                fine.reason === reasonFilter
+            );
+        }
+
+        // 排序记录
+        filteredFines.sort((a, b) => {
+            const aDueDate = a.due_date ? new Date(a.due_date) : null;
+            const bDueDate = b.due_date ? new Date(b.due_date) : null;
+
+            switch (sortFilter) {
+                case 'create_date_desc':
+                    return new Date(b.create_date) - new Date(a.create_date);
+                case 'create_date_asc':
+                    return new Date(a.create_date) - new Date(b.create_date);
+                case 'amount_desc':
+                    return parseFloat(b.amount) - parseFloat(a.amount);
+                case 'amount_asc':
+                    return parseFloat(a.amount) - parseFloat(b.amount);
+                case 'due_date_asc':
+                    if (!aDueDate && !bDueDate) return 0;
+                    if (!aDueDate) return 1;
+                    if (!bDueDate) return -1;
+                    return aDueDate - bDueDate;
+                default:
+                    return new Date(b.create_date) - new Date(a.create_date);
+            }
+        });
+
+        // 检查是否有记录
+        if (filteredFines.length === 0) {
+            document.getElementById('emptyMessage').style.display = 'block';
+            return;
+        }
+
+        // 显示表格
+        const tbody = document.getElementById('finesBody');
+        tbody.innerHTML = '';
+
+        const today = new Date();
+
+        filteredFines.forEach(fine => {
+            const row = tbody.insertRow();
+
+            // 计算余额和显示信息
+            const amount = parseFloat(fine.amount);
+            const paid = parseFloat(fine.paid_amount);
+            const balance = amount - paid;
+            const dueDate = fine.due_date ? new Date(fine.due_date) : null;
+
+            // 状态显示
+            const statusClass = getStatusClass(fine.f_state);
+            const statusText = getStatusText(fine.f_state);
+
+            // 原因徽章
+            const reasonClass = fine.reason === '逾期' ? 'reason-overdue' : 'reason-lost';
+
+            // 截止日期显示
+            let dueDateText = fine.due_date || '-';
+            let daysLeftText = '';
+
+            if (dueDate && fine.f_state === '待支付') {
+                const daysDiff = Math.ceil((dueDate - today) / (1000 * 60 * 60 * 24));
+                if (daysDiff >= 0) {
+                    daysLeftText = `${daysDiff}天后截止`;
+                } else {
+                    daysLeftText = `已逾期${-daysDiff}天`;
+                }
+            }
+
+            // 余额显示
+            let balanceText = balance.toFixed(2);
+            let balanceClass = 'unpaid-amount';
+            if (balance <= 0) {
+                balanceText = '0.00';
+                balanceClass = '';
+            }
+
+            row.innerHTML = `
+                <td>${fine.f_id}</td>
+                <td>
+                    <span class="reason-badge ${reasonClass}">${fine.reason}</span>
+                </td>
+                <td>
+                    <div>${escapeHtml(fine.description || '')}</div>
+                    ${fine.payment_method ?
+                     `<div class="payment-info">支付方式: ${fine.payment_method}</div>` : ''}
+                    ${fine.payment_date ?
+                     `<div class="payment-info">支付时间: ${fine.payment_date}</div>` : ''}
+                </td>
+                <td class="amount-cell">¥${amount.toFixed(2)}</td>
+                <td class="amount-cell paid-amount">¥${paid.toFixed(2)}</td>
+                <td class="amount-cell ${balanceClass}">¥${balanceText}</td>
+                <td>${fine.create_date}</td>
+                <td>
+                    ${dueDateText}
+                    ${daysLeftText ?
+                     `<div class="days-left ${getDaysClass(daysLeftText)}">${daysLeftText}</div>` : ''}
+                </td>
+                <td><span class="${statusClass}">${statusText}</span></td>
+                <td class="action-cell">
+                    ${fine.f_state === '待支付' ?
+                     `<button class="pay-btn" onclick="showPaymentInfo(${fine.f_id}, ${amount})">
+                        前往缴纳
+                      </button>` :
+                     '<span style="color: #718096;">-</span>'}
+                </td>
+            `;
+        });
+
+        document.getElementById('finesTable').style.display = 'table';
+    }
+
+    // 显示支付信息
+    function showPaymentInfo(fineId, amount) {
+        document.getElementById('modalFineId').textContent = fineId;
+        document.getElementById('modalFineAmount').textContent = `¥${amount.toFixed(2)}`;
+        document.getElementById('paymentModal').style.display = 'block';
+    }
+
+    // 关闭支付模态框
+    function closePaymentModal() {
+        document.getElementById('paymentModal').style.display = 'none';
+    }
+
+    // 辅助函数
+    function getStatusKey(status) {
+        const map = {
+            '待支付': 'pending',
+            '已支付': 'paid',
+            '已免除': 'remitted'
+        };
+        return map[status] || 'pending';
+    }
+
+    function getStatusClass(status) {
+        const map = {
+            '待支付': 'status-pending',
+            '已支付': 'status-paid',
+            '已免除': 'status-remitted'
+        };
+        return map[status] || 'status-pending';
+    }
+
+    function getStatusText(status) {
+        return status;
+    }
+
+    function getDaysClass(daysText) {
+        if (daysText.includes('逾期')) {
+            return 'days-danger';
+        } else if (daysText.includes('天后')) {
+            const days = parseInt(daysText);
+            if (days <= 3) {
+                return 'days-danger';
+            } else if (days <= 7) {
+                return 'days-warning';
+            }
+        }
+        return '';
+    }
+
+    // 显示错误
+    function showError(message) {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('error').textContent = message;
+        document.getElementById('error').style.display = 'block';
+    }
+
+    // HTML转义
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // 点击模态框外部关闭
+    window.onclick = function(event) {
+        const modal = document.getElementById('paymentModal');
+        if (event.target === modal) {
+            closePaymentModal();
+        }
+    }
+
+    // 自动刷新（每60秒检查一次状态变化）
+    setInterval(loadFines, 60000);
+</script>
+</body>
+</html>

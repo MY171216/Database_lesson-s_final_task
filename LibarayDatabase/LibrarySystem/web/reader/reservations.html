@@ -1,0 +1,532 @@
+<!-- reader/reservations.html -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>预约记录 - 图书馆管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .back-btn {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 5px;
+            display: inline-block;
+            margin-bottom: 15px;
+            transition: background 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .filter {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .filter label {
+            font-weight: bold;
+            color: #2d3748;
+        }
+
+        .filter select {
+            padding: 8px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 5px;
+            background: white;
+            font-size: 14px;
+            color: #4a5568;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #718096;
+            font-size: 16px;
+        }
+
+        .error-message {
+            color: #e53e3e;
+            text-align: center;
+            padding: 20px;
+            background: #fed7d7;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        th, td {
+            border: 1px solid #e2e8f0;
+            padding: 15px;
+            text-align: left;
+        }
+
+        th {
+            background: #f8f9fa;
+            color: #2d3748;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-pending {
+            color: #d69e2e;
+            font-weight: bold;
+            background: #faf089;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .status-completed {
+            color: #276749;
+            font-weight: bold;
+            background: #9ae6b4;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .status-cancelled {
+            color: #718096;
+            font-weight: bold;
+            background: #e2e8f0;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .status-expired {
+            color: #c53030;
+            font-weight: bold;
+            background: #fed7d7;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .cancel-btn {
+            background: #e53e3e;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .cancel-btn:hover {
+            background: #c53030;
+        }
+
+        .cancel-btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+            font-size: 16px;
+            background: white;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <a href="home.html" class="back-btn">← 返回主页</a>
+        <h1>预约记录</h1>
+        <p>查看和管理您的图书预约</p>
+    </div>
+
+    <div class="filter">
+        <label>状态筛选：</label>
+        <select id="statusFilter">
+            <option value="all">全部记录</option>
+            <option value="pending">待取书</option>
+            <option value="completed">已完成</option>
+            <option value="cancelled">已取消</option>
+            <option value="expired">已过期</option>
+        </select>
+    </div>
+
+    <div id="loading" class="loading">正在加载预约记录...</div>
+    <div id="error" class="error-message"></div>
+    <div id="emptyMessage" class="empty-message" style="display: none;">暂无预约记录</div>
+
+    <table id="reservationsTable" style="display: none;">
+        <thead>
+        <tr>
+            <th>预约ID</th>
+            <th>图书名称</th>
+            <th>预约日期</th>
+            <th>过期日期</th>
+            <th>状态</th>
+            <th>操作</th>
+        </tr>
+        </thead>
+        <tbody id="reservationsBody"></tbody>
+    </table>
+</div>
+
+<script>
+    // 页面加载时获取预约记录
+    document.addEventListener('DOMContentLoaded', function() {
+        loadReservations();
+    });
+
+    // 监听筛选器变化
+    document.getElementById('statusFilter').addEventListener('change', function() {
+        loadReservations();
+    });
+
+    // 加载预约记录
+    async function loadReservations() {
+        try {
+            // 获取readerId - 添加这几行
+            const readerId = localStorage.getItem('readerId');
+            if (!readerId) {
+                showError('未登录，请先登录');
+                setTimeout(() => window.location.href = 'login.html', 2000);
+                return;
+            }
+
+            // 显示加载状态
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('error').style.display = 'none';
+            document.getElementById('emptyMessage').style.display = 'none';
+            document.getElementById('reservationsTable').style.display = 'none';
+
+            // 传递readerId参数 - 修改这行
+            const response = await fetch(`/api/reader/reservations?readerId=${readerId}`);
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const result = await response.json();
+            console.log('预约记录结果:', result);
+
+            if (result.success) {
+                displayReservations(result.reservations);
+            } else {
+                showError(result.message);
+            }
+        } catch (error) {
+            console.error('加载错误:', error);
+            showError('加载失败: ' + error.message);
+        }
+    }
+
+    // 显示预约记录
+    function displayReservations(reservations) {
+        // 隐藏加载状态
+        document.getElementById('loading').style.display = 'none';
+
+        // 获取筛选条件
+        const filter = document.getElementById('statusFilter').value;
+
+        // 筛选记录
+        let filteredReservations = reservations;
+        if (filter !== 'all') {
+            filteredReservations = reservations.filter(r =>
+                getStatusKey(r.r_state) === filter
+            );
+        }
+
+        // 检查是否有记录
+        if (filteredReservations.length === 0) {
+            document.getElementById('emptyMessage').style.display = 'block';
+            return;
+        }
+
+        // 显示表格
+        const tbody = document.getElementById('reservationsBody');
+        tbody.innerHTML = '';
+
+        filteredReservations.forEach(res => {
+            const row = tbody.insertRow();
+
+            // 状态显示
+            const statusClass = getStatusClass(res.r_state);
+            const statusText = getStatusText(res.r_state);
+
+            // 检查是否过期
+            const expireDate = new Date(res.expire_date);
+            const today = new Date();
+            const isExpired = expireDate < today && res.r_state === '待取书';
+
+            row.innerHTML = `
+                <td>${res.r_id}</td>
+                <td>${escapeHtml(res.b_name)}</td>
+                <td>${res.reserve_date}</td>
+                <td style="color: ${isExpired ? '#e53e3e' : 'inherit'}">
+                    ${res.expire_date} ${isExpired ? '(已过期)' : ''}
+                </td>
+                <td><span class="${statusClass}">${statusText}</span></td>
+                <td>
+                    ${res.r_state === '待取书' && !isExpired ?
+                      `<button class="cancel-btn" onclick="cancelReservation(${res.r_id})">
+                        取消预约
+                       </button>` :
+                      '-'}
+                </td>
+            `;
+        });
+
+        document.getElementById('reservationsTable').style.display = 'table';
+    }
+
+    // 取消预约 - 简化版
+    // 取消预约 - 增强版
+    async function cancelReservation(reservationId) {
+        if (!confirm('确定要取消这个预约吗？取消后需要重新预约才能借阅该书。')) {
+            return;
+        }
+
+        try {
+            // 获取readerId
+            const readerId = localStorage.getItem('readerId');
+            if (!readerId) {
+                alert('请先登录');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // 禁用按钮防止重复点击
+            const button = event.target;
+            button.disabled = true;
+            button.textContent = '取消中...';
+
+            // 显示加载状态
+            const row = button.closest('tr');
+            const statusCell = row.cells[4];
+            statusCell.innerHTML = '<span style="color:#718096">取消中...</span>';
+
+            const reason = prompt('请输入取消原因（可选）:', '读者主动取消');
+
+            const response = await fetch('/api/reader/cancel-reservation', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    readerId: readerId,
+                    reservationId: reservationId,
+                    reason: reason || '读者主动取消'
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const result = await response.json();
+            console.log('取消预约结果:', result);
+
+            if (result.success) {
+                // 立即更新UI
+                statusCell.innerHTML = '<span class="status-cancelled">已取消</span>';
+                row.cells[5].innerHTML = '-';
+
+                // 显示成功消息
+                showToast('预约取消成功');
+
+                // 可选：重新加载预约列表以获取最新数据
+                setTimeout(() => {
+                    loadReservations();
+                }, 1000);
+
+            } else {
+                // 恢复按钮状态
+                button.disabled = false;
+                button.textContent = '取消预约';
+                statusCell.innerHTML = '<span class="status-pending">待取书</span>';
+
+                // 显示错误消息
+                showToast(result.message || '取消失败', 'error');
+            }
+
+        } catch (error) {
+            console.error('取消预约错误:', error);
+
+            // 恢复按钮状态
+            const button = event.target;
+            button.disabled = false;
+            button.textContent = '取消预约';
+
+            // 恢复状态显示
+            const row = button.closest('tr');
+            const statusCell = row.cells[4];
+            statusCell.innerHTML = '<span class="status-pending">待取书</span>';
+
+            // 显示错误消息
+            showToast('取消预约失败，请稍后重试', 'error');
+        }
+    }
+
+    // 添加提示消息函数
+    function showToast(message, type = 'success') {
+        // 移除已存在的提示
+        const existingToast = document.querySelector('.toast-message');
+        if (existingToast) {
+            existingToast.remove();
+        }
+
+        // 创建新的提示
+        const toast = document.createElement('div');
+        toast.className = `toast-message ${type}`;
+        toast.textContent = message;
+
+        // 添加样式
+        toast.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 5px;
+            color: white;
+            font-size: 14px;
+            z-index: 10000;
+            animation: slideIn 0.3s ease-out;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        `;
+
+        if (type === 'success') {
+            toast.style.background = 'linear-gradient(135deg, #38a169, #2f855a)';
+        } else {
+            toast.style.background = 'linear-gradient(135deg, #e53e3e, #c53030)';
+        }
+
+        document.body.appendChild(toast);
+
+        // 3秒后自动移除
+        setTimeout(() => {
+            toast.style.animation = 'slideOut 0.3s ease-out forwards';
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+
+    // 添加CSS动画
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+    `;
+    document.head.appendChild(style);
+
+    // 状态映射函数
+    function getStatusKey(status) {
+        const map = {
+            '待取书': 'pending',
+            '已完成': 'completed',
+            '已取消': 'cancelled',
+            '已过期': 'expired'
+        };
+        return map[status] || 'pending';
+    }
+
+    function getStatusClass(status) {
+        const map = {
+            '待取书': 'status-pending',
+            '已完成': 'status-completed',
+            '已取消': 'status-cancelled',
+            '已过期': 'status-expired'
+        };
+        return map[status] || 'status-pending';
+    }
+
+    function getStatusText(status) {
+        return status;
+    }
+
+    // 显示错误
+    function showError(message) {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('error').textContent = message;
+        document.getElementById('error').style.display = 'block';
+    }
+
+    // HTML转义
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+</script>
+</body>
+</html>

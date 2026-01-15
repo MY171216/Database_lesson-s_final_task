@@ -1,0 +1,179 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图书馆管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .logo {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #4a5568;
+        }
+
+        h1 {
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #718096;
+            margin-bottom: 40px;
+            font-size: 16px;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .login-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .reader-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .staff-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn-icon {
+            margin-right: 10px;
+            font-size: 24px;
+        }
+
+        .info-box {
+            background: #f7fafc;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            border-left: 4px solid #4299e1;
+        }
+
+        .info-title {
+            color: #2d3748;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .info-text {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 10px;
+            background: #c6f6d5;
+            color: #22543d;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        .status::before {
+            content: "●";
+            margin-right: 5px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="logo">📚</div>
+    <h1>图书馆管理系统</h1>
+    <p class="subtitle">选择您的身份登录系统</p>
+
+    <div class="button-group">
+        <a href="reader/login.html" class="login-btn reader-btn">
+            <span class="btn-icon">👤</span>
+            读者登录
+        </a>
+
+        <a href="staff/login.html" class="login-btn staff-btn">
+            <span class="btn-icon">💼</span>
+            前台登录
+        </a>
+    </div>
+
+    <div class="info-box">
+        <div class="info-title">系统信息</div>
+        <div class="info-text">
+            数据库: library_db (MySQL 8.0.43)<br>
+            服务器: 本地 (localhost:8080)<br>
+            状态: <span class="status">运行中</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 测试API连接
+    async function testApi() {
+        try {
+            const response = await fetch('/api/test');
+            const data = await response.json();
+            console.log('API测试:', data);
+        } catch (error) {
+            console.log('API连接测试失败，服务器可能未完全启动');
+        }
+    }
+
+    // 页面加载完成后测试API
+    window.addEventListener('load', testApi);
+</script>
+</body>
+</html>

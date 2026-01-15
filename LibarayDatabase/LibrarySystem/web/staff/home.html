@@ -1,0 +1,940 @@
+<!-- staff/home.html -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>前台主页 - 图书馆管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .logout-btn {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .function-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .function-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-color: #f5576c;
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #2d3748;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .card-icon {
+            font-size: 24px;
+            margin-right: 10px;
+            color: #f5576c;
+        }
+
+        .card-desc {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-label {
+            display: block;
+            color: #4a5568;
+            margin-bottom: 5px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #f5576c;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.3);
+        }
+
+        .result-box {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #38a169;
+            display: none;
+        }
+
+        .error-box {
+            border-left-color: #e53e3e;
+            background: #fed7d7;
+        }
+
+        .batch-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .batch-title {
+            color: #2d3748;
+            font-size: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .batch-icon {
+            font-size: 24px;
+            margin-right: 10px;
+            color: #4a5568;
+        }
+
+        .batch-btn {
+            background: #4a5568;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .batch-btn:hover {
+            background: #2d3748;
+        }
+
+        .system-info {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 30px;
+            border-left: 4px solid #38a169;
+        }
+
+        .info-title {
+            color: #2d3748;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .info-text {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .quick-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .success-message {
+            color: #38a169;
+            padding: 10px;
+            margin-top: 10px;
+            text-align: center;
+            display: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 10px;
+            color: #718096;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <h1>前台工作台</h1>
+            <p>请选择需要办理的业务</p>
+        </div>
+        <a href="../index.html" class="logout-btn">退出登录</a>
+    </div>
+
+    <div class="quick-stats">
+        <div class="stat-card">
+            <div class="stat-value" id="todayBorrow">0</div>
+            <div class="stat-label">今日借书</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="todayReturn">0</div>
+            <div class="stat-label">今日还书</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="pendingFines">0</div>
+            <div class="stat-label">待收罚款</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="activeReaders">0</div>
+            <div class="stat-label">活跃读者</div>
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <!-- 功能1：有预约借书 -->
+        <div class="function-card">
+            <div class="card-title">
+                <span class="card-icon">📋</span>
+                有预约借书
+            </div>
+            <p class="card-desc">读者已预约图书，来前台取书办理借阅手续。</p>
+
+            <div class="input-group">
+                <label class="input-label">预约记录ID</label>
+                <input type="number" id="reservationId" class="input-field" placeholder="输入预约记录ID">
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">借书天数</label>
+                <input type="number" id="borrowDays1" class="input-field" placeholder="1-90天" value="30" min="1" max="90">
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">操作员ID</label>
+                <input type="number" id="operatorId1" class="input-field" placeholder="输入操作员ID" value="1">
+            </div>
+
+            <button class="action-btn" onclick="borrowWithReservation()">办理借书</button>
+
+            <div class="loading" id="loading1">处理中...</div>
+            <div class="success-message" id="success1"></div>
+            <div id="result1" class="result-box"></div>
+        </div>
+
+        <!-- 功能2：无预约借书 -->
+        <div class="function-card">
+            <div class="card-title">
+                <span class="card-icon">📚</span>
+                无预约借书
+            </div>
+            <p class="card-desc">读者直接选择图书，办理借阅手续。</p>
+
+            <div class="input-group">
+                <label class="input-label">读者ID</label>
+                <input type="number" id="readerId" class="input-field" placeholder="输入读者ID">
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">图书副本条形码</label>
+                <input type="text" id="barcode" class="input-field" placeholder="扫描或输入条形码">
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">借书天数</label>
+                <input type="number" id="borrowDays2" class="input-field" placeholder="1-90天" value="30" min="1" max="90">
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">操作员ID</label>
+                <input type="number" id="operatorId2" class="input-field" placeholder="输入操作员ID" value="1">
+            </div>
+
+            <button class="action-btn" onclick="borrowWithoutReservation()">办理借书</button>
+
+            <div class="loading" id="loading2">处理中...</div>
+            <div class="success-message" id="success2"></div>
+            <div id="result2" class="result-box"></div>
+        </div>
+
+        <!-- 功能3：线下续借 -->
+        <div class="function-card">
+            <div class="card-title">
+                <span class="card-icon">🔄</span>
+                线下续借
+            </div>
+            <p class="card-desc">读者到前台办理图书续借手续。</p>
+
+            <div class="input-group">
+                <label class="input-label">借阅记录ID</label>
+                <input type="number" id="borrowRecordId" class="input-field" placeholder="输入借阅记录ID">
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">续借天数</label>
+                <input type="number" id="renewDays" class="input-field" placeholder="1-90天" value="30" min="1" max="90">
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">续借原因</label>
+                <input type="text" id="renewReason" class="input-field" placeholder="输入续借原因" value="读者申请续借">
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">操作员ID</label>
+                <input type="number" id="operatorId3" class="input-field" placeholder="输入操作员ID" value="1">
+            </div>
+
+            <button class="action-btn" onclick="offlineRenewBook()">办理续借</button>
+
+            <div class="loading" id="loading3">处理中...</div>
+            <div class="success-message" id="success3"></div>
+            <div id="result3" class="result-box"></div>
+        </div>
+
+        <!-- 功能4：罚款缴纳 -->
+        <div class="function-card">
+            <div class="card-title">
+                <span class="card-icon">💰</span>
+                罚款缴纳
+            </div>
+            <p class="card-desc">读者缴纳逾期或丢失图书的罚款。</p>
+
+            <div class="input-group">
+                <label class="input-label">罚款记录ID</label>
+                <input type="number" id="fineId" class="input-field" placeholder="输入罚款记录ID">
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">支付方式</label>
+                <select id="paymentMethod" class="input-field">
+                    <option value="现金">现金</option>
+                    <option value="扫码支付">扫码支付</option>
+                    <option value="银行卡">银行卡</option>
+                    <option value="其他">其他</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">操作员ID</label>
+                <input type="number" id="operatorId4" class="input-field" placeholder="输入操作员ID" value="1">
+            </div>
+
+            <button class="action-btn" onclick="payFine()">收取罚款</button>
+
+            <div class="loading" id="loading4">处理中...</div>
+            <div class="success-message" id="success4"></div>
+            <div id="result4" class="result-box"></div>
+        </div>
+
+        <!-- 功能5：线下还书 -->
+        <div class="function-card">
+            <div class="card-title">
+                <span class="card-icon">📖</span>
+                线下还书
+            </div>
+            <p class="card-desc">读者归还图书，办理还书手续。</p>
+
+            <div class="input-group">
+                <label class="input-label">图书条形码</label>
+                <input type="text" id="returnBarcode" class="input-field" placeholder="扫描或输入条形码">
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">操作员ID</label>
+                <input type="number" id="operatorId5" class="input-field" placeholder="输入操作员ID" value="1">
+            </div>
+
+            <button class="action-btn" onclick="processReturn()">办理还书</button>
+
+            <div class="loading" id="loading5">处理中...</div>
+            <div class="success-message" id="success5"></div>
+            <div id="result5" class="result-box"></div>
+        </div>
+    </div>
+
+    <!-- 每日批处理 -->
+    <div class="batch-section">
+        <div class="batch-title">
+            <span class="batch-icon">⚙️</span>
+            系统维护
+        </div>
+        <p style="color: #718096; margin-bottom: 20px;">每日闭馆后执行批处理任务，更新预约状态、生成逾期罚款等。</p>
+        <button class="batch-btn" onclick="dailyBatchProcess()">执行每日批处理</button>
+        <div class="loading" id="loading6" style="display: none; margin-top: 15px;">批处理执行中...</div>
+        <div id="batchResult" class="result-box" style="margin-top: 20px; display: none;"></div>
+    </div>
+
+    <div class="system-info">
+        <div class="info-title">系统信息</div>
+        <div class="info-text">
+            服务器: 本地运行中 (localhost:8080)<br>
+            数据库: library_db (MySQL 8.0.43)<br>
+            操作员: <span id="staffName">前台员工1</span><br>
+            最后操作: <span id="lastOperation">-</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 加载统计数据
+    async function loadStatistics() {
+        try {
+            // 获取今日借书数量
+            const today = new Date().toISOString().split('T')[0];
+            const response = await fetch(`/api/staff/statistics?date=${today}`);
+
+            if (response.ok) {
+                const data = await response.json();
+                if (data.success) {
+                    document.getElementById('todayBorrow').textContent = data.todayBorrow || 0;
+                    document.getElementById('todayReturn').textContent = data.todayReturn || 0;
+                    document.getElementById('pendingFines').textContent = data.pendingFines || 0;
+                    document.getElementById('activeReaders').textContent = data.activeReaders || 0;
+                }
+            }
+        } catch (error) {
+            console.error('加载统计数据失败:', error);
+        }
+    }
+
+    // 设置操作员姓名
+    document.addEventListener('DOMContentLoaded', function() {
+        const staffName = localStorage.getItem('staffName') || '前台员工1';
+        const staffId = localStorage.getItem('staffId') || '1';
+
+        document.getElementById('staffName').textContent = staffName;
+        document.getElementById('operatorId1').value = staffId;
+        document.getElementById('operatorId2').value = staffId;
+        document.getElementById('operatorId3').value = staffId;
+        document.getElementById('operatorId4').value = staffId;
+        document.getElementById('operatorId5').value = staffId;
+
+        // 加载统计数据
+        loadStatistics();
+    });
+
+    // 功能1：有预约借书
+    async function borrowWithReservation() {
+        const reservationId = document.getElementById('reservationId').value.trim();
+        const borrowDays = document.getElementById('borrowDays1').value.trim();
+        const operatorId = document.getElementById('operatorId1').value.trim();
+        const loadingDiv = document.getElementById('loading1');
+        const successDiv = document.getElementById('success1');
+        const resultBox = document.getElementById('result1');
+
+        if (!reservationId || !borrowDays || !operatorId) {
+            showResult(resultBox, '请填写完整信息', true);
+            return;
+        }
+
+        if (parseInt(borrowDays) < 1 || parseInt(borrowDays) > 90) {
+            showResult(resultBox, '借书天数必须在1-90天之间', true);
+            return;
+        }
+
+        try {
+            loadingDiv.style.display = 'block';
+            successDiv.style.display = 'none';
+            resultBox.style.display = 'none';
+
+            const response = await fetch('/api/staff/borrow-with-reservation', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    reservationId: parseInt(reservationId),
+                    borrowDays: parseInt(borrowDays),
+                    operatorId: parseInt(operatorId)
+                })
+            });
+
+            const result = await response.json();
+
+            loadingDiv.style.display = 'none';
+
+            if (result.success) {
+                successDiv.textContent = '借书办理成功！';
+                successDiv.style.display = 'block';
+                showResult(resultBox,
+                    `借书成功！<br>
+                    借阅记录ID: ${result.br_id}<br>
+                    应还日期: ${result.due_date}<br>
+                    请提醒读者按时归还。`);
+
+                // 更新统计数据
+                updateStats('borrow');
+                updateLastOperation('有预约借书');
+
+                // 清空表单
+                document.getElementById('reservationId').value = '';
+            } else {
+                showResult(resultBox, `借书失败: ${result.message}`, true);
+            }
+        } catch (error) {
+            loadingDiv.style.display = 'none';
+            showResult(resultBox, '网络错误: ' + error.message, true);
+        }
+    }
+
+    // 功能2：无预约借书 - 修复版
+    async function borrowWithoutReservation() {
+        const readerId = document.getElementById('readerId').value.trim();
+        const barcode = document.getElementById('barcode').value.trim();
+        const borrowDays = document.getElementById('borrowDays2').value.trim();
+        const operatorId = document.getElementById('operatorId2').value.trim();
+        const loadingDiv = document.getElementById('loading2');
+        const successDiv = document.getElementById('success2');
+        const resultBox = document.getElementById('result2');
+
+        if (!readerId || !barcode || !borrowDays || !operatorId) {
+            showResult(resultBox, '请填写完整信息', true);
+            return;
+        }
+
+        if (parseInt(borrowDays) < 1 || parseInt(borrowDays) > 90) {
+            showResult(resultBox, '借书天数必须在1-90天之间', true);
+            return;
+        }
+
+        try {
+            loadingDiv.style.display = 'block';
+            successDiv.style.display = 'none';
+            resultBox.style.display = 'none';
+
+            const response = await fetch('/api/staff/borrow-without-reservation', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    readerId: parseInt(readerId),
+                    barcode: barcode,
+                    borrowDays: parseInt(borrowDays),
+                    operatorId: parseInt(operatorId)
+                })
+            });
+
+            const result = await response.json();
+            console.log('无预约借书返回结果:', result); // 调试用
+
+            loadingDiv.style.display = 'none';
+
+            if (result.success) {
+                successDiv.textContent = '借书办理成功！';
+                successDiv.style.display = 'block';
+
+                // 提取可能的不同字段名
+                const brId = result.br_id || result.brId || result.borrowRecordId || result.id;
+                const bId = result.b_id || result.bId || result.bookId;
+                const bcId = result.bc_id || result.bcId || result.copyId;
+                const dueDate = result.due_date || result.dueDate;
+
+                let message = '借书成功！<br>';
+                if (brId) message += `借阅记录ID: ${brId}<br>`;
+                if (bId) message += `图书ID: ${bId}<br>`;
+                if (bcId) message += `副本ID: ${bcId}<br>`;
+                if (dueDate) message += `应还日期: ${dueDate}<br>`;
+                message += '请提醒读者按时归还。';
+
+                showResult(resultBox, message);
+
+                // 更新统计数据
+                updateStats('borrow');
+                updateLastOperation('无预约借书');
+
+                // 清空表单
+                document.getElementById('readerId').value = '';
+                document.getElementById('barcode').value = '';
+            } else {
+                showResult(resultBox, `借书失败: ${result.message || '未知错误'}`, true);
+            }
+        } catch (error) {
+            loadingDiv.style.display = 'none';
+            showResult(resultBox, '网络错误: ' + error.message, true);
+        }
+    }
+
+    // 功能3：线下续借
+    async function offlineRenewBook() {
+        const borrowRecordId = document.getElementById('borrowRecordId').value.trim();
+        const renewDays = document.getElementById('renewDays').value.trim();
+        const renewReason = document.getElementById('renewReason').value.trim();
+        const operatorId = document.getElementById('operatorId3').value.trim();
+        const loadingDiv = document.getElementById('loading3');
+        const successDiv = document.getElementById('success3');
+        const resultBox = document.getElementById('result3');
+
+        if (!borrowRecordId || !renewDays || !operatorId) {
+            showResult(resultBox, '请填写完整信息', true);
+            return;
+        }
+
+        if (parseInt(renewDays) < 1 || parseInt(renewDays) > 90) {
+            showResult(resultBox, '续借天数必须在1-90天之间', true);
+            return;
+        }
+
+        try {
+            loadingDiv.style.display = 'block';
+            successDiv.style.display = 'none';
+            resultBox.style.display = 'none';
+
+            const response = await fetch('/api/staff/offline-renew', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    borrowRecordId: parseInt(borrowRecordId),
+                    renewDays: parseInt(renewDays),
+                    renewReason: renewReason || '读者申请续借',
+                    operatorId: parseInt(operatorId)
+                })
+            });
+
+            const result = await response.json();
+
+            loadingDiv.style.display = 'none';
+
+            if (result.success) {
+                successDiv.textContent = '续借办理成功！';
+                successDiv.style.display = 'block';
+                showResult(resultBox,
+                    `续借成功！<br>
+                    原应还日期: ${result.old_due_date}<br>
+                    新应还日期: ${result.new_due_date}<br>
+                    总续借次数: ${result.total_renew_count}<br>
+                    请提醒读者按时归还。`);
+
+                updateLastOperation('线下续借');
+
+                // 清空表单
+                document.getElementById('borrowRecordId').value = '';
+            } else {
+                showResult(resultBox, `续借失败: ${result.message}`, true);
+            }
+        } catch (error) {
+            loadingDiv.style.display = 'none';
+            showResult(resultBox, '网络错误: ' + error.message, true);
+        }
+    }
+
+    // 功能4：罚款缴纳
+    async function payFine() {
+        const fineId = document.getElementById('fineId').value.trim();
+        const paymentMethod = document.getElementById('paymentMethod').value;
+        const operatorId = document.getElementById('operatorId4').value.trim();
+        const loadingDiv = document.getElementById('loading4');
+        const successDiv = document.getElementById('success4');
+        const resultBox = document.getElementById('result4');
+
+        if (!fineId || !operatorId) {
+            showResult(resultBox, '请填写罚款ID和操作员ID', true);
+            return;
+        }
+
+        try {
+            loadingDiv.style.display = 'block';
+            successDiv.style.display = 'none';
+            resultBox.style.display = 'none';
+
+            const response = await fetch('/api/staff/pay-fine', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    fineId: parseInt(fineId),
+                    paymentMethod: paymentMethod,
+                    operatorId: parseInt(operatorId)
+                })
+            });
+
+            const result = await response.json();
+
+            loadingDiv.style.display = 'none';
+
+            if (result.success) {
+                successDiv.textContent = '罚款收取成功！';
+                successDiv.style.display = 'block';
+                showResult(resultBox,
+                    `罚款缴纳成功！<br>
+                    金额: ${result.amount}元<br>
+                    读者ID: ${result.reader_id}<br>
+                    支付方式: ${paymentMethod}<br>
+                    读者状态已自动更新。`);
+
+                // 更新统计数据
+                updateStats('fine');
+                updateLastOperation('罚款缴纳');
+
+                // 重新加载统计数据
+                loadStatistics();
+
+                // 清空表单
+                document.getElementById('fineId').value = '';
+            } else {
+                showResult(resultBox, `缴纳失败: ${result.message}`, true);
+            }
+        } catch (error) {
+            loadingDiv.style.display = 'none';
+            showResult(resultBox, '网络错误: ' + error.message, true);
+        }
+    }
+
+    // 功能5：线下还书 - 修复版
+    async function processReturn() {
+        const barcode = document.getElementById('returnBarcode').value.trim();
+        const operatorId = document.getElementById('operatorId5').value.trim();
+        const loadingDiv = document.getElementById('loading5');
+        const successDiv = document.getElementById('success5');
+        const resultBox = document.getElementById('result5');
+
+        if (!barcode || !operatorId) {
+            showResult(resultBox, '请填写图书条形码和操作员ID', true);
+            return;
+        }
+
+        try {
+            loadingDiv.style.display = 'block';
+            successDiv.style.display = 'none';
+            resultBox.style.display = 'none';
+
+            const response = await fetch('/api/staff/process-return', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    barcode: barcode,
+                    operatorId: parseInt(operatorId)
+                })
+            });
+
+            const result = await response.json();
+            console.log('线下还书返回结果:', result); // 调试用
+
+            loadingDiv.style.display = 'none';
+
+            if (result.success) {
+                successDiv.textContent = '还书办理成功！';
+                successDiv.style.display = 'block';
+
+                // 提取可能的不同字段名
+                const readerId = result.reader_id || result.rd_id || result.readerId;
+                const overdueDays = result.overdue_days || result.overdueDays || 0;
+                const fineAmount = result.fine_amount || result.fineAmount || 0;
+                const status = overdueDays > 0 ? `逾期${overdueDays}天` : '按时归还';
+
+                let message = '还书成功！<br>';
+                if (readerId) message += `读者ID: readerId<br>`;
+                message += `归还状态: ${status}<br>`;
+
+                if (overdueDays > 0 && fineAmount > 0) {
+                    message += `逾期罚款金额: ${fineAmount}元<br>`;
+                    message += '请提醒读者缴纳逾期罚款。';
+                } else if (overdueDays > 0) {
+                    message += '请检查是否需要收取逾期罚款。';
+                }
+
+                showResult(resultBox, message);
+
+                // 更新统计数据
+                updateStats('return');
+                updateLastOperation('线下还书');
+
+                // 重新加载统计数据
+                loadStatistics();
+
+                // 清空表单
+                document.getElementById('returnBarcode').value = '';
+            } else {
+                showResult(resultBox, `还书失败: ${result.message || '未知错误'}`, true);
+            }
+        } catch (error) {
+            loadingDiv.style.display = 'none';
+            showResult(resultBox, '网络错误: ' + error.message, true);
+        }
+    }
+
+    // 功能6：每日批处理
+    async function dailyBatchProcess() {
+        const loadingDiv = document.getElementById('loading6');
+        const resultBox = document.getElementById('batchResult');
+
+        if (!confirm('确定要执行每日批处理吗？这将更新预约状态、生成逾期罚款等，建议在闭馆后执行。')) {
+            return;
+        }
+
+        try {
+            loadingDiv.style.display = 'block';
+            resultBox.style.display = 'none';
+
+            const response = await fetch('/api/staff/daily-batch', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            });
+
+            const result = await response.json();
+
+            loadingDiv.style.display = 'none';
+
+            if (result.success) {
+                showResult(resultBox,
+                    `批处理执行完成！<br>
+                    处理日期: ${result.process_date}<br>
+                    异常读者数: ${result.abnormal_readers_count}<br>
+                    待支付罚款数: ${result.pending_fines_count}<br>
+                    系统状态已更新。`);
+
+                updateLastOperation('每日批处理');
+
+                // 重新加载统计数据
+                loadStatistics();
+            } else {
+                showResult(resultBox, `批处理失败: ${result.message}`, true);
+            }
+        } catch (error) {
+            loadingDiv.style.display = 'none';
+            showResult(resultBox, '网络错误: ' + error.message, true);
+        }
+    }
+
+    // 工具函数
+    function showResult(element, message, isError = false) {
+        element.innerHTML = message;
+        element.style.display = 'block';
+        element.className = isError ? 'result-box error-box' : 'result-box';
+
+        // 10秒后自动隐藏
+        setTimeout(() => {
+            element.style.display = 'none';
+        }, 10000);
+    }
+
+    function updateStats(type) {
+        const todayBorrow = document.getElementById('todayBorrow');
+        const todayReturn = document.getElementById('todayReturn');
+        const pendingFines = document.getElementById('pendingFines');
+
+        switch(type) {
+            case 'borrow':
+                todayBorrow.textContent = parseInt(todayBorrow.textContent) + 1;
+                break;
+            case 'return':
+                todayReturn.textContent = parseInt(todayReturn.textContent) + 1;
+                break;
+            case 'fine':
+                pendingFines.textContent = Math.max(0, parseInt(pendingFines.textContent) - 1);
+                break;
+        }
+    }
+
+    function updateLastOperation(operation) {
+        const now = new Date();
+        const timeStr = now.toLocaleString('zh-CN', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        });
+        document.getElementById('lastOperation').textContent = `${operation} (${timeStr})`;
+    }
+
+    // 添加回车键支持
+    document.querySelectorAll('.input-field').forEach(input => {
+        input.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                // 找到最近的按钮并点击
+                const card = this.closest('.function-card');
+                const button = card.querySelector('.action-btn');
+                if (button) {
+                    button.click();
+                }
+            }
+        });
+    });
+</script>
+</body>
+</html>

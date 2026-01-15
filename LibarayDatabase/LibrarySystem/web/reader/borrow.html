@@ -1,0 +1,826 @@
+<!-- reader/borrow.html -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>借书记录 - 图书馆管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .back-btn {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 5px;
+            display: inline-block;
+            margin-bottom: 15px;
+            transition: background 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .filter {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .filter label {
+            font-weight: bold;
+            color: #2d3748;
+        }
+
+        .filter select {
+            padding: 8px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 5px;
+            background: white;
+            font-size: 14px;
+            color: #4a5568;
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #718096;
+            font-size: 16px;
+        }
+
+        .error-message {
+            color: #e53e3e;
+            text-align: center;
+            padding: 20px;
+            background: #fed7d7;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        th, td {
+            border: 1px solid #e2e8f0;
+            padding: 15px;
+            text-align: left;
+        }
+
+        th {
+            background: #f8f9fa;
+            color: #2d3748;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-borrowed {
+            color: #3182ce;
+            font-weight: bold;
+            background: #bee3f8;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .status-overdue {
+            color: #c53030;
+            font-weight: bold;
+            background: #fed7d7;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .status-returned {
+            color: #38a169;
+            font-weight: bold;
+            background: #c6f6d5;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .status-lost {
+            color: #742a2a;
+            font-weight: bold;
+            background: #fbd38d;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            margin-right: 8px;
+            margin-bottom: 5px;
+        }
+
+        .renew-btn {
+            background: #4299e1;
+            color: white;
+        }
+
+        .renew-btn:hover {
+            background: #3182ce;
+        }
+
+        .lost-btn {
+            background: #e53e3e;
+            color: white;
+        }
+
+        .lost-btn:hover {
+            background: #c53030;
+        }
+
+        .action-btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+        }
+
+        .days-left {
+            font-weight: bold;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 13px;
+        }
+
+        .days-normal {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .days-warning {
+            background: #faf089;
+            color: #975a16;
+        }
+
+        .days-danger {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+            font-size: 16px;
+            background: white;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .modal-confirm {
+            background: #e53e3e;
+            color: white;
+        }
+
+        .modal-cancel {
+            background: #a0aec0;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <a href="home.html" class="back-btn">← 返回主页</a>
+        <h1>借书记录</h1>
+        <p>查看和管理您的图书借阅情况</p>
+    </div>
+
+    <div class="stats">
+        <div class="stat-item">
+            <div class="stat-value" id="totalBooks">0</div>
+            <div class="stat-label">总借阅数量</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value" id="currentBooks">0</div>
+            <div class="stat-label">当前借出</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value" id="overdueBooks">0</div>
+            <div class="stat-label">逾期图书</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value" id="availableRenew">0</div>
+            <div class="stat-label">可续借</div>
+        </div>
+    </div>
+
+    <div class="filter">
+        <label>状态筛选：</label>
+        <select id="statusFilter">
+            <option value="all">全部记录</option>
+            <option value="borrowed">借出</option>
+            <option value="overdue">逾期</option>
+            <option value="returned">已归还</option>
+            <option value="lost">丢失</option>
+        </select>
+
+        <label style="margin-left: 20px;">排序方式：</label>
+        <select id="sortFilter">
+            <option value="due_date_asc">应还日期（升序）</option>
+            <option value="due_date_desc">应还日期（降序）</option>
+            <option value="borrow_date_desc">借书日期（最近优先）</option>
+            <option value="borrow_date_asc">借书日期（最早优先）</option>
+        </select>
+    </div>
+
+    <div id="loading" class="loading">正在加载借书记录...</div>
+    <div id="error" class="error-message"></div>
+    <div id="emptyMessage" class="empty-message" style="display: none;">暂无借书记录</div>
+
+    <table id="borrowTable" style="display: none;">
+        <thead>
+        <tr>
+            <th>借阅ID</th>
+            <th>图书名称</th>
+            <th>借书日期</th>
+            <th>应还日期</th>
+            <th>剩余天数</th>
+            <th>实际归还</th>
+            <th>续借次数</th>
+            <th>状态</th>
+            <th>操作</th>
+        </tr>
+        </thead>
+        <tbody id="borrowBody"></tbody>
+    </table>
+</div>
+
+<!-- 续借模态框 -->
+<div id="renewModal" class="modal">
+    <div class="modal-content">
+        <h2>续借图书</h2>
+        <p>请输入续借天数（1-30天）：</p>
+        <input type="number" id="renewDays" min="1" max="30" value="7"
+               style="width: 100%; padding: 10px; margin: 10px 0; border: 2px solid #e2e8f0; border-radius: 5px;">
+        <p style="color: #718096; font-size: 14px;">提示：线上续借最多30天，且每本书最多续借3次</p>
+        <div class="modal-buttons">
+            <button class="modal-btn modal-confirm" onclick="confirmRenew()">确认续借</button>
+            <button class="modal-btn modal-cancel" onclick="closeRenewModal()">取消</button>
+        </div>
+    </div>
+</div>
+
+<!-- 报失模态框 -->
+<div id="lostModal" class="modal">
+    <div class="modal-content">
+        <h2 style="color: #e53e3e;">⚠️ 报告图书丢失</h2>
+        <p>请输入丢失描述：</p>
+        <textarea id="lostDescription" placeholder="请描述图书丢失的情况..."
+                  style="width: 100%; padding: 10px; margin: 10px 0; border: 2px solid #e2e8f0; border-radius: 5px; min-height: 100px;"></textarea>
+        <p style="color: #e53e3e; font-size: 14px;">
+            ⚠️ 重要提示：报告图书丢失后将产生罚款（图书价格的2倍 + 逾期罚款），请谨慎操作！
+        </p>
+        <div class="modal-buttons">
+            <button class="modal-btn modal-confirm" onclick="confirmLost()">确认报失</button>
+            <button class="modal-btn modal-cancel" onclick="closeLostModal()">取消</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentBorrowId = null;
+    let borrowRecords = [];
+    let statistics = {
+        total: 0,
+        current: 0,
+        overdue: 0,
+        canRenew: 0
+    };
+
+    // 页面加载时获取借书记录
+    document.addEventListener('DOMContentLoaded', function() {
+        loadBorrowRecords();
+    });
+
+    // 监听筛选器变化
+    document.getElementById('statusFilter').addEventListener('change', function() {
+        displayFilteredRecords();
+    });
+
+    document.getElementById('sortFilter').addEventListener('change', function() {
+        displayFilteredRecords();
+    });
+
+    // 加载借书记录
+    async function loadBorrowRecords() {
+        try {
+            // 获取readerId - 添加这几行
+            const readerId = localStorage.getItem('readerId');
+            if (!readerId) {
+                showError('未登录，请先登录');
+                setTimeout(() => window.location.href = 'login.html', 2000);
+                return;
+            }
+
+            // 显示加载状态
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('error').style.display = 'none';
+            document.getElementById('emptyMessage').style.display = 'none';
+            document.getElementById('borrowTable').style.display = 'none';
+
+            // 传递readerId参数 - 修改这行
+            const response = await fetch(`/api/reader/borrow-records?readerId=${readerId}`);
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const result = await response.json();
+            console.log('借书记录结果:', result);
+
+            if (result.success) {
+                borrowRecords = result.borrowRecords;
+                calculateStatistics();
+                displayFilteredRecords();
+                updateStatisticsDisplay();
+            } else {
+                showError(result.message);
+            }
+        } catch (error) {
+            console.error('加载错误:', error);
+            showError('加载失败: ' + error.message);
+        }
+    }
+
+    // 计算统计数据
+    function calculateStatistics() {
+        const now = new Date();
+        statistics.total = borrowRecords.length;
+        statistics.current = 0;
+        statistics.overdue = 0;
+        statistics.canRenew = 0;
+
+        borrowRecords.forEach(record => {
+            const dueDate = new Date(record.due_date);
+            const daysDiff = Math.ceil((dueDate - now) / (1000 * 60 * 60 * 24));
+
+            if (record.br_state === '借出') {
+                statistics.current++;
+                if (daysDiff < 0) {
+                    statistics.overdue++;
+                } else if (daysDiff <= 7 && record.renew_count < 3) {
+                    statistics.canRenew++;
+                }
+            }
+        });
+    }
+
+    // 更新统计数据显示
+    function updateStatisticsDisplay() {
+        document.getElementById('totalBooks').textContent = statistics.total;
+        document.getElementById('currentBooks').textContent = statistics.current;
+        document.getElementById('overdueBooks').textContent = statistics.overdue;
+        document.getElementById('availableRenew').textContent = statistics.canRenew;
+    }
+
+    // 显示筛选后的记录
+    function displayFilteredRecords() {
+        // 隐藏加载状态
+        document.getElementById('loading').style.display = 'none';
+
+        // 获取筛选和排序条件
+        const statusFilter = document.getElementById('statusFilter').value;
+        const sortFilter = document.getElementById('sortFilter').value;
+
+        // 筛选记录
+        let filteredRecords = borrowRecords;
+        if (statusFilter !== 'all') {
+            filteredRecords = borrowRecords.filter(record =>
+                getStatusKey(record.br_state) === statusFilter
+            );
+        }
+
+        // 排序记录
+        filteredRecords.sort((a, b) => {
+            switch (sortFilter) {
+                case 'due_date_asc':
+                    return new Date(a.due_date) - new Date(b.due_date);
+                case 'due_date_desc':
+                    return new Date(b.due_date) - new Date(a.due_date);
+                case 'borrow_date_desc':
+                    return new Date(b.borrow_date) - new Date(a.borrow_date);
+                case 'borrow_date_asc':
+                    return new Date(a.borrow_date) - new Date(b.borrow_date);
+                default:
+                    return 0;
+            }
+        });
+
+        // 检查是否有记录
+        if (filteredRecords.length === 0) {
+            document.getElementById('emptyMessage').style.display = 'block';
+            return;
+        }
+
+        // 显示表格
+        const tbody = document.getElementById('borrowBody');
+        tbody.innerHTML = '';
+
+        const now = new Date();
+
+        filteredRecords.forEach(record => {
+            const row = tbody.insertRow();
+
+            // 计算剩余天数
+            const dueDate = new Date(record.due_date);
+            const daysDiff = Math.ceil((dueDate - now) / (1000 * 60 * 60 * 24));
+            const daysLeftText = daysDiff >= 0 ? `${daysDiff}天` : `逾期${-daysDiff}天`;
+            const daysClass = getDaysClass(daysDiff, record.br_state);
+
+            // 状态显示
+            const statusClass = getStatusClass(record.br_state);
+            const statusText = getStatusText(record.br_state);
+
+            // 操作按钮
+            let actionButtons = '-';
+            if (record.br_state === '借出') {
+                const canRenew = daysDiff <= 7 && daysDiff >= 0 && record.renew_count < 3;
+                actionButtons = `
+                    <button class="action-btn renew-btn"
+                            onclick="openRenewModal(${record.br_id}, ${record.renew_count}, ${canRenew})"
+                            ${!canRenew ? 'disabled' : ''}>
+                        续借${record.renew_count}/3
+                    </button>
+                    <button class="action-btn lost-btn" onclick="openLostModal(${record.br_id})">
+                        报失
+                    </button>
+                `;
+            }
+
+            row.innerHTML = `
+                <td>${record.br_id}</td>
+                <td>${escapeHtml(record.b_name)}</td>
+                <td>${record.borrow_date}</td>
+                <td style="color: ${daysDiff < 0 ? '#e53e3e' : 'inherit'}">
+                    ${record.due_date}
+                </td>
+                <td><span class="days-left ${daysClass}">${daysLeftText}</span></td>
+                <td>${record.actual_return_date || '-'}</td>
+                <td>${record.renew_count}</td>
+                <td><span class="${statusClass}">${statusText}</span></td>
+                <td>${actionButtons}</td>
+            `;
+        });
+
+        document.getElementById('borrowTable').style.display = 'table';
+    }
+
+    // 续借相关函数
+    function openRenewModal(borrowId, renewCount, canRenew) {
+        if (!canRenew) {
+            if (renewCount >= 3) {
+                alert('续借次数已达上限（3次），请先还书再借');
+            } else {
+                alert('只能在到期前7天内续借');
+            }
+            return;
+        }
+
+        currentBorrowId = borrowId;
+        document.getElementById('renewModal').style.display = 'block';
+    }
+
+    function closeRenewModal() {
+        document.getElementById('renewModal').style.display = 'none';
+        currentBorrowId = null;
+        document.getElementById('renewDays').value = 7;
+    }
+
+    async function confirmRenew() {
+        const days = parseInt(document.getElementById('renewDays').value);
+
+        if (isNaN(days) || days < 1 || days > 30) {
+            alert('请输入1-30之间的数字');
+            return;
+        }
+
+        try {
+            // 获取读者ID - 添加这几行
+            const readerId = localStorage.getItem('readerId');
+            if (!readerId) {
+                alert('请先登录');
+                return;
+            }
+
+            const response = await fetch('/api/reader/renew-book', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    readerId: readerId,  // 添加readerId
+                    borrowId: currentBorrowId,
+                    days: days
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const result = await response.json();
+
+            if (result.success) {
+                closeRenewModal();
+                alert(`续借成功！新的应还日期: ${result.new_due_date}`);
+                // 重新加载记录
+                loadBorrowRecords();
+            } else {
+                alert('续借失败: ' + result.message);
+            }
+
+        } catch (error) {
+            console.error('续借错误:', error);
+            alert('续借失败: ' + error.message);
+        }
+    }
+
+    // 报失相关函数
+    function openLostModal(borrowId) {
+        if (!confirm('确定要报告图书丢失吗？这将产生罚款。')) {
+            return;
+        }
+
+        currentBorrowId = borrowId;
+        document.getElementById('lostModal').style.display = 'block';
+    }
+
+    function closeLostModal() {
+        document.getElementById('lostModal').style.display = 'none';
+        currentBorrowId = null;
+        document.getElementById('lostDescription').value = '';
+    }
+
+    async function confirmLost() {
+        const description = document.getElementById('lostDescription').value.trim();
+
+        if (!description) {
+            alert('请输入丢失描述');
+            return;
+        }
+
+        if (!confirm('确认提交图书丢失报告？此操作不可撤销！')) {
+            return;
+        }
+
+        try {
+            // 获取读者ID - 添加这几行
+            const readerId = localStorage.getItem('readerId');
+            if (!readerId) {
+                alert('请先登录');
+                return;
+            }
+
+            // 显示加载状态
+            const confirmBtn = document.querySelector('.modal-confirm');
+            const originalText = confirmBtn.textContent;
+            confirmBtn.textContent = '提交中...';
+            confirmBtn.disabled = true;
+
+            const response = await fetch('/api/reader/report-lost', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    readerId: readerId,  // 添加readerId
+                    borrowId: currentBorrowId,
+                    description: description
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const result = await response.json();
+            console.log('报失响应:', result);
+
+            if (result.success) {
+                closeLostModal();
+
+                // 处理不同的响应格式
+                let alertMessage = '图书丢失报告已提交！';
+                if (result.total_amount) {
+                    alertMessage += `总罚款: ${result.total_amount}元`;
+                }
+                if (result.payment_deadline) {
+                    alertMessage += `，请于${result.payment_deadline}前缴纳`;
+                }
+
+                alert(alertMessage);
+
+                // 重新加载记录
+                loadBorrowRecords();
+            } else {
+                alert('报失失败: ' + result.message);
+            }
+
+        } catch (error) {
+            console.error('报失错误:', error);
+            alert('报失失败: ' + error.message);
+        } finally {
+            // 恢复按钮状态
+            const confirmBtn = document.querySelector('.modal-confirm');
+            if (confirmBtn) {
+                confirmBtn.textContent = originalText;
+                confirmBtn.disabled = false;
+            }
+        }
+    }
+
+    // 辅助函数
+    function getStatusKey(status) {
+        const map = {
+            '借出': 'borrowed',
+            '逾期': 'overdue',
+            '已归还': 'returned',
+            '已归还（逾期）': 'returned',
+            '丢失': 'lost'
+        };
+        return map[status] || 'borrowed';
+    }
+
+    function getStatusClass(status) {
+        const map = {
+            '借出': 'status-borrowed',
+            '逾期': 'status-overdue',
+            '已归还': 'status-returned',
+            '已归还（逾期）': 'status-returned',
+            '丢失': 'status-lost'
+        };
+        return map[status] || 'status-borrowed';
+    }
+
+    function getStatusText(status) {
+        return status;
+    }
+
+    function getDaysClass(daysDiff, status) {
+        if (status !== '借出') return '';
+
+        if (daysDiff < 0) {
+            return 'days-danger';
+        } else if (daysDiff <= 3) {
+            return 'days-danger';
+        } else if (daysDiff <= 7) {
+            return 'days-warning';
+        } else {
+            return 'days-normal';
+        }
+    }
+
+    // 显示错误
+    function showError(message) {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('error').textContent = message;
+        document.getElementById('error').style.display = 'block';
+    }
+
+    // HTML转义
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // 点击模态框外部关闭
+    window.onclick = function(event) {
+        const renewModal = document.getElementById('renewModal');
+        const lostModal = document.getElementById('lostModal');
+
+        if (event.target === renewModal) {
+            closeRenewModal();
+        }
+        if (event.target === lostModal) {
+            closeLostModal();
+        }
+    }
+
+    // 自动刷新（每60秒检查一次状态变化）
+    setInterval(loadBorrowRecords, 60000);
+</script>
+</body>
+</html>
